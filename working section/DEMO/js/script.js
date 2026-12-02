@@ -125,7 +125,7 @@ function drawPalm(x, y, s) {
   pop();
 }
 
-// Create a flower with randomized properties
+// Create a flower with randomized properties PART IM MOST PROUD OF!!!
 function plantFlower(x, y) {
   let flower = {
     x: x,
