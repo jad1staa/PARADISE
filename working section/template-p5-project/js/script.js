@@ -2,23 +2,252 @@
  * PARADISE: A Living Garden
  * Jad Nami
  * 
- * HOW EMBARRASSING! I HAVE NO DESCRIPTION OF MY PROJECT!
- * PLEASE REMOVE A GRADE FROM MY WORK IF IT'S GRADED!
+ * An interactive garden where users can grow
+ * their own tropical ecosystem.
+ * 
+ * CART 253 FINAL PROJECT
  */
+
+// The concept: An interactive digital garden where users can 
+// create and cultivate their own little tropical ecosystem.
+
+// The experience should feel peaceful, playful and exploratory. 
+// Rather than giving users a fixed garden, 
+// we let them create something unique through interaction.
+
+// Our core features:
+// 1. Plant: Click anywhere to grow a flower.
+// 2. Variation: Every flower has randomized characteristics.
+// 3. Growth: Flowers gradually grow and develop.
+// 4. Movement: Plants gently sway.
+// 5. Environment: Different conditions, such as sunlight and rain, affect the garden.
+// 6. Reset: Let users start a new garden.
+
 
 "use strict";
 
-/**
- * OH LOOK I DIDN'T DESCRIBE SETUP!!
-*/
-function setup() {
+let flowers = [];
+let stars = [];
 
+const flowerColours = [
+  "#ff7eb6",
+  "#ffb45e",
+  "#d69cff",
+  "#ff6f61",
+  "#ffe680",
+  "#80e0c0"
+];
+
+function setup() {
+  createCanvas(900, 600);
+  angleMode(RADIANS);
+  textAlign(CENTER, CENTER);
+
+  // Create stars
+  for (let i = 0; i < 100; i++) {
+    stars.push({
+      x: random(width),
+      y: random(330),
+      size: random(1, 3)
+    });
+  }
+
+  // Add a few flowers to start the garden
+  plantFlower(180, 500);
+  plantFlower(330, 470);
+  plantFlower(680, 490);
+  plantFlower(790, 510);
 }
 
-
-/**
- * OOPS I DIDN'T DESCRIBE WHAT MY DRAW DOES!
-*/
 function draw() {
+  drawNight();
+  drawLandscape();
+  updateGarden();
+  drawGarden();
+  drawInterface();
+}
 
+// Draw the night sky
+function drawNight() {
+  background("#071b19");
+
+  noStroke();
+
+  // Stars
+  fill("#e8e5c9");
+  for (let star of stars) {
+    let twinkle = sin(frameCount * 0.04 + star.x) * 0.5 + 0.5;
+    circle(star.x, star.y, star.size * twinkle);
+  }
+
+  // Moon
+  fill("#f5e8b8");
+  circle(735, 105, 75);
+
+  // Moon glow
+  fill(245, 232, 184, 18);
+  circle(735, 105, 115);
+}
+
+// Draw distant tropical landscape
+function drawLandscape() {
+  noStroke();
+
+  fill("#102d27");
+  ellipse(170, 430, 500, 230);
+  ellipse(700, 420, 600, 250);
+
+  fill("#12382d");
+  rect(0, 440, width, 160);
+
+  // Distant palm silhouettes
+  drawPalm(70, 440, 0.8);
+  drawPalm(840, 440, 1);
+}
+
+function drawPalm(x, y, s) {
+  push();
+  translate(x, y);
+  scale(s);
+
+  stroke("#091f1b");
+  strokeWeight(9);
+  line(0, 0, 10, -150);
+
+  strokeWeight(5);
+  for (let i = 0; i < 6; i++) {
+    let angle = map(i, 0, 5, PI, TWO_PI);
+    let endX = cos(angle) * 65;
+    let endY = sin(angle) * 55 - 145;
+    line(10, -150, 10 + endX, endY);
+  }
+
+  pop();
+}
+
+// Create a flower with randomized properties
+function plantFlower(x, y) {
+  let flower = {
+    x: x,
+    y: y,
+    size: random(35, 65),
+    petals: floor(random(5, 10)),
+    colour: random(flowerColours),
+    growth: 0,
+    speed: random(0.003, 0.009),
+    sway: random(0.02, 0.05),
+    phase: random(TWO_PI)
+  };
+
+  flowers.push(flower);
+}
+
+// Update every flower
+function updateGarden() {
+  for (let flower of flowers) {
+    if (flower.growth < 1) {
+      flower.growth += flower.speed;
+      flower.growth = min(flower.growth, 1);
+    }
+  }
+}
+
+// Draw every flower
+function drawGarden() {
+  for (let flower of flowers) {
+    drawFlower(
+      flower.x,
+      flower.y,
+      flower.size,
+      flower.colour,
+      flower.petals,
+      flower.growth,
+      flower.phase,
+      flower.sway
+    );
+  }
+}
+
+// Draw one individual flower
+function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
+  push();
+  translate(x, y);
+
+  let stemLength = size * 2.2 * growth;
+  let movement = sin(frameCount * sway + phase) * 5 * growth;
+
+  // Stem
+  stroke("#6dbb78");
+  strokeWeight(3);
+  noFill();
+  bezier(0, 0, movement, -stemLength * 0.3,
+         -movement, -stemLength * 0.7, movement, -stemLength);
+
+  // Leaves
+  noStroke();
+  fill("#39865a");
+  ellipse(-10, -stemLength * 0.45, 22 * growth, 10 * growth);
+  ellipse(12, -stemLength * 0.7, 22 * growth, 10 * growth);
+
+  // Flower head
+  translate(movement, -stemLength);
+
+  // Glow
+  noStroke();
+  fill(255, 220, 180, 25);
+  circle(0, 0, size * 1.8 * growth);
+
+  // Petals
+  fill(colour);
+  for (let i = 0; i < petals; i++) {
+    let angle = TWO_PI / petals * i;
+    push();
+    rotate(angle + sin(frameCount * 0.02 + phase) * 0.04);
+    ellipse(0, -size * 0.3 * growth,
+            size * 0.28 * growth, size * 0.55 * growth);
+    pop();
+  }
+
+  // Centre
+  fill("#ffe7a0");
+  circle(0, 0, size * 0.25 * growth);
+
+  pop();
+}
+
+// Click to plant a flower
+function mousePressed() {
+  if (mouseY > 300 && mouseY < height - 35) {
+    plantFlower(mouseX, mouseY);
+  }
+}
+
+// Keyboard controls
+function keyPressed() {
+  if (key === "r" || key === "R") {
+    flowers = [];
+  }
+}
+
+// Interface text
+function drawInterface() {
+  noStroke();
+
+  fill("#f4e8c5");
+  textFont("Georgia");
+  textSize(38);
+  text("PARADISE", width / 2, 45);
+
+  fill("#a8c4a0");
+  textFont("Arial");
+  textSize(12);
+  text("A LIVING TROPICAL GARDEN", width / 2, 76);
+
+  fill("#d0dfbd");
+  textSize(13);
+  text("CLICK TO GROW YOUR GARDEN", width / 2, 565);
+
+  fill("#789b83");
+  textSize(11);
+  text("R — RESET GARDEN", width / 2, 585);
 }
