@@ -29,6 +29,18 @@
 let flowers = [];
 let stars = [];
 
+
+// Day and night cycle
+const cycleDuration = 120000; // 2 minutes in milliseconds
+let cycleTime = 0;
+
+// Sky colours
+const nightTop = "#071b19";
+const nightBottom = "#102d27";
+const dayTop = "#79b9d0";
+const dayBottom = "#e9c99b";
+
+
 const flowerColours = [
   "#ff7eb6",
   "#ffb45e",
