@@ -276,6 +276,31 @@ function drawCelestialBody() {
   }
 }
 
+// Draw pulsing rays around the sun
+function drawSunRays(x, y) {
+  push();
+
+  translate(x, y);
+
+  let pulse = sin(frameCount * 0.08) * 8;
+
+  rotate(frameCount * 0.003);
+
+  stroke(255, 220, 150, 100);
+  strokeWeight(3);
+
+  for (let i = 0; i < 12; i++) {
+    rotate(TWO_PI / 12);
+
+    line(
+      48, 0,
+      75 + pulse, 0
+    );
+  }
+
+  pop();
+}
+
 
 // Draw stars with gradual fading and twinkling
 function drawStars() {
