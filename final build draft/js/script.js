@@ -1,18 +1,19 @@
+
 /**
  * PARADISE: A Living Garden
  * Jad Nami
- * 
+ *
  * An interactive garden where users can grow
  * their own tropical ecosystem.
- * 
+ *
  * CART 253 FINAL PROJECT
  */
 
-// The concept: An interactive digital garden where users can 
+// The concept: An interactive digital garden where users can
 // create and cultivate their own little tropical ecosystem.
 
-// The experience should feel peaceful, playful and exploratory. 
-// Rather than giving users a fixed garden, 
+// The experience should feel peaceful, playful and exploratory.
+// Rather than giving users a fixed garden,
 // we let them create something unique through interaction.
 
 // Our core features:
@@ -23,23 +24,26 @@
 // 5. Environment: Different conditions, such as sunlight and rain, affect the garden.
 // 6. Reset: Let users start a new garden.
 
-
 "use strict";
 
 let flowers = [];
 let stars = [];
 
 
-// Day and night cycle
+// DAY AND NIGHT CYCLE
+
 const cycleDuration = 120000; // 2 minutes in milliseconds
 let cycleTime = 0;
 
 // Sky colours
 const nightTop = "#020807";
-const nightBottom = "#071b19";
-const dayTop = "#79b9d0";
-const dayBottom = "#e9c99b";
+const nightBottom = "#020807";
 
+const dayTop = "#45b9e8";
+const dayBottom = "#45b9e8";
+
+
+// FLOWER COLOURS
 
 const flowerColours = [
   "#ff7eb6",
@@ -49,6 +53,9 @@ const flowerColours = [
   "#ffe680",
   "#80e0c0"
 ];
+
+
+// SETUP
 
 function setup() {
   createCanvas(900, 600);
@@ -71,83 +78,73 @@ function setup() {
   plantFlower(790, 510);
 }
 
+
+// MAIN DRAW LOOP
+
 function draw() {
   updateCycle();
+
   drawSky();
   drawCelestialBody();
   drawStars();
   drawLandscape();
+
   updateGarden();
   drawGarden();
+
   drawInterface();
 }
 
+
+// DAY AND NIGHT FUNCTIONS
 
 // Update the day and night cycle
 function updateCycle() {
   cycleTime = millis() % cycleDuration / 1000;
 }
 
-// Draw a sky that smoothly transitions between day and night
+
+// Draw the sky throughout the day and night cycle
 function drawSky() {
-  let skyTop;
-  let skyBottom;
+  let skyColour;
 
-  let nightTopColour = color(nightTop);
-  let nightBottomColour = color(nightBottom);
-  let dayTopColour = color(dayTop);
-  let dayBottomColour = color(dayBottom);
+  let darkColour = color(nightTop);
+  let lightColour = color(dayTop);
 
-  // Sunrise: 0–10 seconds
+  // Sunrise: black gradually becomes tropical blue
   if (cycleTime < 10) {
     let progress = cycleTime / 10;
-    skyTop = lerpColor(nightTopColour, dayTopColour, progress);
-    skyBottom = lerpColor(nightBottomColour, dayBottomColour, progress);
+    skyColour = lerpColor(darkColour, lightColour, progress);
   }
 
-  // Daytime: 10–50 seconds
+  // Daytime: consistent tropical blue
   else if (cycleTime < 50) {
-    skyTop = dayTopColour;
-    skyBottom = dayBottomColour;
+    skyColour = lightColour;
   }
 
-  // Sunset: 50–60 seconds
+  // Sunset: tropical blue gradually becomes black
   else if (cycleTime < 60) {
     let progress = (cycleTime - 50) / 10;
-    skyTop = lerpColor(dayTopColour, nightTopColour, progress);
-    skyBottom = lerpColor(dayBottomColour, nightBottomColour, progress);
+    skyColour = lerpColor(lightColour, darkColour, progress);
   }
 
-  // Moonrise and nighttime: 60–110 seconds
-  else if (cycleTime < 110) {
-    skyTop = nightTopColour;
-    skyBottom = nightBottomColour;
-  }
-
-  // Moonset: 110–120 seconds
+  // Nighttime: consistent black
   else {
-    skyTop = nightTopColour;
-    skyBottom = nightBottomColour;
+    skyColour = darkColour;
   }
 
-  // Draw the vertical sky gradient
+  // Draw the sky
   noStroke();
-
-  for (let y = 0; y < height; y += 4) {
-    let progress = y / height;
-    let skyColour = lerpColor(skyTop, skyBottom, progress);
-
-    fill(skyColour);
-    rect(0, y, width, 4);
-  }
+  fill(skyColour);
+  rect(0, 0, width, height);
 }
+
 
 // Draw the sun or moon moving through the sky
 function drawCelestialBody() {
   let x;
   let y;
   let isSun = false;
-  let visible = true;
 
   // Sunrise
   if (cycleTime < 10) {
@@ -196,6 +193,7 @@ function drawCelestialBody() {
 
     fill("#ffe6a3");
     circle(x, y, 75);
+
   } else {
     // Moon glow
     noStroke();
@@ -207,97 +205,48 @@ function drawCelestialBody() {
   }
 }
 
-// Draw stars only during nighttime
+
+// Draw stars with gradual fading and twinkling
 function drawStars() {
-  if (cycleTime >= 10 && cycleTime < 50) {
-    return;
+  let starAlpha;
+
+  // Fade out during sunrise
+  if (cycleTime < 10) {
+    starAlpha = map(cycleTime, 0, 10, 255, 0);
   }
 
-  if (cycleTime >= 0 && cycleTime < 10) {
-    return;
+  // Invisible during daytime
+  else if (cycleTime < 50) {
+    starAlpha = 0;
   }
 
-  if (cycleTime >= 50 && cycleTime < 60) {
-    return;
+  // Fade in during sunset
+  else if (cycleTime < 60) {
+    starAlpha = map(cycleTime, 50, 60, 0, 255);
+  }
+
+  // Visible throughout the night
+  else {
+    starAlpha = 255;
   }
 
   noStroke();
-  fill("#e8e5c9");
 
   for (let star of stars) {
     let twinkle = sin(frameCount * 0.04 + star.x) * 0.5 + 0.5;
-    circle(star.x, star.y, star.size * twinkle);
+
+    fill(232, 229, 201, starAlpha * twinkle);
+
+    circle(
+      star.x,
+      star.y,
+      star.size * (0.7 + twinkle * 0.5)
+    );
   }
 }
 
 
-const moonlitTop = "#183a38";
-const moonlitBottom = "#25483c";
-
-// Draw a sky that smoothly transitions between day and night
-function drawSky() {
-  let skyTop;
-  let skyBottom;
-
-  let darkTop = color(nightTop);
-  let darkBottom = color(nightBottom);
-  let lightTop = color(dayTop);
-  let lightBottom = color(dayBottom);
-  let moonTop = color(moonlitTop);
-  let moonBottom = color(moonlitBottom);
-
-  // Sunrise
-  if (cycleTime < 10) {
-    let progress = cycleTime / 10;
-    skyTop = lerpColor(darkTop, lightTop, progress);
-    skyBottom = lerpColor(darkBottom, lightBottom, progress);
-  }
-
-  // Daytime
-  else if (cycleTime < 50) {
-    skyTop = lightTop;
-    skyBottom = lightBottom;
-  }
-
-  // Sunset
-  else if (cycleTime < 60) {
-    let progress = (cycleTime - 50) / 10;
-    skyTop = lerpColor(lightTop, darkTop, progress);
-    skyBottom = lerpColor(lightBottom, darkBottom, progress);
-  }
-
-  // Moonrise
-  else if (cycleTime < 70) {
-    let progress = (cycleTime - 60) / 10;
-    skyTop = lerpColor(darkTop, moonTop, progress);
-    skyBottom = lerpColor(darkBottom, moonBottom, progress);
-  }
-
-  // Moonlit nighttime
-  else if (cycleTime < 110) {
-    skyTop = moonTop;
-    skyBottom = moonBottom;
-  }
-
-  // Moonset
-  else {
-    let progress = (cycleTime - 110) / 10;
-    skyTop = lerpColor(moonTop, darkTop, progress);
-    skyBottom = lerpColor(moonBottom, darkBottom, progress);
-  }
-
-  // Draw the vertical sky gradient
-  noStroke();
-
-  for (let y = 0; y < height; y += 4) {
-    let progress = y / height;
-    let skyColour = lerpColor(skyTop, skyBottom, progress);
-
-    fill(skyColour);
-    rect(0, y, width, 4);
-  }
-}
-
+// ORIGINAL LANDSCAPE
 
 // Draw distant tropical landscape
 function drawLandscape() {
@@ -315,6 +264,8 @@ function drawLandscape() {
   drawPalm(840, 440, 1);
 }
 
+
+// Draw a simple palm tree
 function drawPalm(x, y, s) {
   push();
   translate(x, y);
@@ -325,17 +276,23 @@ function drawPalm(x, y, s) {
   line(0, 0, 10, -150);
 
   strokeWeight(5);
+
   for (let i = 0; i < 6; i++) {
     let angle = map(i, 0, 5, PI, TWO_PI);
+
     let endX = cos(angle) * 65;
     let endY = sin(angle) * 55 - 145;
+
     line(10, -150, 10 + endX, endY);
   }
 
   pop();
 }
 
-// Create a flower with randomized properties PART IM MOST PROUD OF!!!
+
+// FLOWER SYSTEM
+
+// Create a flower with randomized properties
 function plantFlower(x, y) {
   let flower = {
     x: x,
@@ -352,6 +309,7 @@ function plantFlower(x, y) {
   flowers.push(flower);
 }
 
+
 // Update every flower
 function updateGarden() {
   for (let flower of flowers) {
@@ -361,6 +319,7 @@ function updateGarden() {
     }
   }
 }
+
 
 // Draw every flower
 function drawGarden() {
@@ -378,6 +337,7 @@ function drawGarden() {
   }
 }
 
+
 // Draw one individual flower
 function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
   push();
@@ -390,14 +350,27 @@ function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
   stroke("#6dbb78");
   strokeWeight(3);
   noFill();
-  bezier(0, 0, movement, -stemLength * 0.3,
-         -movement, -stemLength * 0.7, movement, -stemLength);
+
+  bezier(
+    0, 0,
+    movement, -stemLength * 0.3,
+    -movement, -stemLength * 0.7,
+    movement, -stemLength
+  );
 
   // Leaves
   noStroke();
   fill("#39865a");
-  ellipse(-10, -stemLength * 0.45, 22 * growth, 10 * growth);
-  ellipse(12, -stemLength * 0.7, 22 * growth, 10 * growth);
+
+  ellipse(
+    -10, -stemLength * 0.45,
+    22 * growth, 10 * growth
+  );
+
+  ellipse(
+    12, -stemLength * 0.7,
+    22 * growth, 10 * growth
+  );
 
   // Flower head
   translate(movement, -stemLength);
@@ -409,12 +382,23 @@ function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
 
   // Petals
   fill(colour);
+
   for (let i = 0; i < petals; i++) {
     let angle = TWO_PI / petals * i;
+
     push();
-    rotate(angle + sin(frameCount * 0.02 + phase) * 0.04);
-    ellipse(0, -size * 0.3 * growth,
-            size * 0.28 * growth, size * 0.55 * growth);
+
+    rotate(
+      angle + sin(frameCount * 0.02 + phase) * 0.04
+    );
+
+    ellipse(
+      0,
+      -size * 0.3 * growth,
+      size * 0.28 * growth,
+      size * 0.55 * growth
+    );
+
     pop();
   }
 
@@ -425,12 +409,16 @@ function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
   pop();
 }
 
+
+// INTERACTION
+
 // Click to plant a flower
 function mousePressed() {
   if (mouseY > 300 && mouseY < height - 35) {
     plantFlower(mouseX, mouseY);
   }
 }
+
 
 // Keyboard controls
 function keyPressed() {
@@ -439,7 +427,9 @@ function keyPressed() {
   }
 }
 
-// Interface text
+
+// INTERFACE
+
 function drawInterface() {
   noStroke();
 
