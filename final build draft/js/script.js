@@ -276,8 +276,21 @@ function drawCelestialBody() {
   if (isSun) {
     // Sun glow
     if (strongSun) {
-      drawSunRays(x, y);
+
+    let rayAlpha = 100;
+
+    // Fade in over 3 seconds
+    if (cycleTime < 8) {
+    rayAlpha = map(cycleTime, 5, 8, 0, 100);
     }
+
+    // Fade out over 3 seconds
+    else if (cycleTime >= 17) {
+    rayAlpha = map(cycleTime, 17, 20, 100, 0);
+    }
+
+    drawSunRays(x, y, rayAlpha);
+  }
 
     noStroke();
     fill(255, 220, 150, 35);
@@ -299,7 +312,7 @@ function drawCelestialBody() {
 
 
 // Draw pulsing rays around the sun
-function drawSunRays(x, y) {
+function drawSunRays(x, y, rayAlpha) {
   push();
 
   translate(x, y);
@@ -308,7 +321,7 @@ function drawSunRays(x, y) {
 
   rotate(frameCount * 0.003);
 
-  stroke(255, 220, 150, 100);
+  stroke(255, 220, 150, rayAlpha);
   strokeWeight(3);
 
   for (let i = 0; i < 12; i++) {
