@@ -35,8 +35,8 @@ const cycleDuration = 120000; // 2 minutes in milliseconds
 let cycleTime = 0;
 
 // Sky colours
-const nightTop = "#071b19";
-const nightBottom = "#102d27";
+const nightTop = "#020807";
+const nightBottom = "#071b19";
 const dayTop = "#79b9d0";
 const dayBottom = "#e9c99b";
 
@@ -230,27 +230,74 @@ function drawStars() {
   }
 }
 
-// Draw the night sky
-function drawNight() {
-  background("#071b19");
 
-  noStroke();
+const moonlitTop = "#183a38";
+const moonlitBottom = "#25483c";
 
-  // Stars
-  fill("#e8e5c9");
-  for (let star of stars) {
-    let twinkle = sin(frameCount * 0.04 + star.x) * 0.5 + 0.5;
-    circle(star.x, star.y, star.size * twinkle);
+// Draw a sky that smoothly transitions between day and night
+function drawSky() {
+  let skyTop;
+  let skyBottom;
+
+  let darkTop = color(nightTop);
+  let darkBottom = color(nightBottom);
+  let lightTop = color(dayTop);
+  let lightBottom = color(dayBottom);
+  let moonTop = color(moonlitTop);
+  let moonBottom = color(moonlitBottom);
+
+  // Sunrise
+  if (cycleTime < 10) {
+    let progress = cycleTime / 10;
+    skyTop = lerpColor(darkTop, lightTop, progress);
+    skyBottom = lerpColor(darkBottom, lightBottom, progress);
   }
 
-  // Moon
-  fill("#f5e8b8");
-  circle(735, 105, 75);
+  // Daytime
+  else if (cycleTime < 50) {
+    skyTop = lightTop;
+    skyBottom = lightBottom;
+  }
 
-  // Moon glow
-  fill(245, 232, 184, 18);
-  circle(735, 105, 115);
+  // Sunset
+  else if (cycleTime < 60) {
+    let progress = (cycleTime - 50) / 10;
+    skyTop = lerpColor(lightTop, darkTop, progress);
+    skyBottom = lerpColor(lightBottom, darkBottom, progress);
+  }
+
+  // Moonrise
+  else if (cycleTime < 70) {
+    let progress = (cycleTime - 60) / 10;
+    skyTop = lerpColor(darkTop, moonTop, progress);
+    skyBottom = lerpColor(darkBottom, moonBottom, progress);
+  }
+
+  // Moonlit nighttime
+  else if (cycleTime < 110) {
+    skyTop = moonTop;
+    skyBottom = moonBottom;
+  }
+
+  // Moonset
+  else {
+    let progress = (cycleTime - 110) / 10;
+    skyTop = lerpColor(moonTop, darkTop, progress);
+    skyBottom = lerpColor(moonBottom, darkBottom, progress);
+  }
+
+  // Draw the vertical sky gradient
+  noStroke();
+
+  for (let y = 0; y < height; y += 4) {
+    let progress = y / height;
+    let skyColour = lerpColor(skyTop, skyBottom, progress);
+
+    fill(skyColour);
+    rect(0, y, width, 4);
+  }
 }
+
 
 // Draw distant tropical landscape
 function drawLandscape() {
