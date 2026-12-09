@@ -255,6 +255,9 @@ function drawCelestialBody() {
 
   if (isSun) {
     // Sun glow
+    if (strongSun) {
+    drawSunRays(x, y);
+    }
     noStroke();
     fill(255, 220, 150, 35);
     circle(x, y, 125);
