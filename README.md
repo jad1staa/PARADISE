@@ -19,7 +19,7 @@ The project explores **generative design, randomness, interaction, and the relat
 
 There is no fixed objective or correct way to play. The experience is about experimenting and creating your own version of PARADISE.
 
-## 📸 Screenshots
+## 📸 Screenshot
 
 ![alt text](image.png)
 
@@ -60,7 +60,7 @@ LOVE FOR PLANTS. LOVE IS FREE. PLANTS ARE CHEAP. GET A PLANT TODAY.
 
 - **Live Project:** (https://jad1staa.github.io/PARADISE/final-build/)
 - **Source Code:** (https://github.com/jad1staa/PARADISE)
-- **Process Journal:** [Insert process journal link]
+- **Process Journal:** (https://jad1staa.github.io/CART253/journal.html)
 
 ---
 
