@@ -30,8 +30,14 @@ let flowers = [];
 let stars = [];
 
 
-// DAY AND NIGHT CYCLE
+// WEATHER SYSTEM
+let rainDrops = [];
+let strongSun = false;
+let raining = false;
+let weatherCycle = 0;
 
+
+// DAY AND NIGHT CYCLE
 const cycleDuration = 120000; // 2 minutes in milliseconds
 let cycleTime = 0;
 
