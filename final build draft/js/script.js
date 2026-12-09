@@ -83,6 +83,153 @@ function draw() {
 }
 
 
+// Update the day and night cycle
+function updateCycle() {
+  cycleTime = millis() % cycleDuration / 1000;
+}
+
+// Draw a sky that smoothly transitions between day and night
+function drawSky() {
+  let skyTop;
+  let skyBottom;
+
+  let nightTopColour = color(nightTop);
+  let nightBottomColour = color(nightBottom);
+  let dayTopColour = color(dayTop);
+  let dayBottomColour = color(dayBottom);
+
+  // Sunrise: 0–10 seconds
+  if (cycleTime < 10) {
+    let progress = cycleTime / 10;
+    skyTop = lerpColor(nightTopColour, dayTopColour, progress);
+    skyBottom = lerpColor(nightBottomColour, dayBottomColour, progress);
+  }
+
+  // Daytime: 10–50 seconds
+  else if (cycleTime < 50) {
+    skyTop = dayTopColour;
+    skyBottom = dayBottomColour;
+  }
+
+  // Sunset: 50–60 seconds
+  else if (cycleTime < 60) {
+    let progress = (cycleTime - 50) / 10;
+    skyTop = lerpColor(dayTopColour, nightTopColour, progress);
+    skyBottom = lerpColor(dayBottomColour, nightBottomColour, progress);
+  }
+
+  // Moonrise and nighttime: 60–110 seconds
+  else if (cycleTime < 110) {
+    skyTop = nightTopColour;
+    skyBottom = nightBottomColour;
+  }
+
+  // Moonset: 110–120 seconds
+  else {
+    skyTop = nightTopColour;
+    skyBottom = nightBottomColour;
+  }
+
+  // Draw the vertical sky gradient
+  noStroke();
+
+  for (let y = 0; y < height; y += 4) {
+    let progress = y / height;
+    let skyColour = lerpColor(skyTop, skyBottom, progress);
+
+    fill(skyColour);
+    rect(0, y, width, 4);
+  }
+}
+
+// Draw the sun or moon moving through the sky
+function drawCelestialBody() {
+  let x;
+  let y;
+  let isSun = false;
+  let visible = true;
+
+  // Sunrise
+  if (cycleTime < 10) {
+    isSun = true;
+    x = 180;
+    y = map(cycleTime, 0, 10, height + 40, 105);
+  }
+
+  // Daytime
+  else if (cycleTime < 50) {
+    isSun = true;
+    x = 180;
+    y = 105;
+  }
+
+  // Sunset
+  else if (cycleTime < 60) {
+    isSun = true;
+    x = 180;
+    y = map(cycleTime, 50, 60, 105, height + 40);
+  }
+
+  // Moonrise
+  else if (cycleTime < 70) {
+    x = 735;
+    y = map(cycleTime, 60, 70, height + 40, 105);
+  }
+
+  // Nighttime
+  else if (cycleTime < 110) {
+    x = 735;
+    y = 105;
+  }
+
+  // Moonset
+  else {
+    x = 735;
+    y = map(cycleTime, 110, 120, 105, height + 40);
+  }
+
+  if (isSun) {
+    // Sun glow
+    noStroke();
+    fill(255, 220, 150, 35);
+    circle(x, y, 125);
+
+    fill("#ffe6a3");
+    circle(x, y, 75);
+  } else {
+    // Moon glow
+    noStroke();
+    fill(245, 232, 184, 18);
+    circle(x, y, 115);
+
+    fill("#f5e8b8");
+    circle(x, y, 75);
+  }
+}
+
+// Draw stars only during nighttime
+function drawStars() {
+  if (cycleTime >= 10 && cycleTime < 50) {
+    return;
+  }
+
+  if (cycleTime >= 0 && cycleTime < 10) {
+    return;
+  }
+
+  if (cycleTime >= 50 && cycleTime < 60) {
+    return;
+  }
+
+  noStroke();
+  fill("#e8e5c9");
+
+  for (let star of stars) {
+    let twinkle = sin(frameCount * 0.04 + star.x) * 0.5 + 0.5;
+    circle(star.x, star.y, star.size * twinkle);
+  }
+}
+
 // Draw the night sky
 function drawNight() {
   background("#071b19");
