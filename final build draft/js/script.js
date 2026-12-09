@@ -36,9 +36,14 @@ let strongSun = false;
 let raining = false;
 let weatherCycle = 0;
 
+// Random weather schedule
+let weatherBlock = -1;
+let sunnyCycle = -1;
+let rainyCycle = -1;
+
 
 // DAY AND NIGHT CYCLE
-const cycleDuration = 120000; // 2 minutes in milliseconds
+const cycleDuration = 60000; // 1 minute in milliseconds
 let cycleTime = 0;
 
 // Sky colours
@@ -113,10 +118,12 @@ function draw() {
 
 
 // DAY AND NIGHT & WEATHER FUNCTIONS
+
 // Update the day and night cycle
 function updateCycle() {
   cycleTime = millis() % cycleDuration / 1000;
 }
+
 
 // Update the weather throughout the cycles
 function updateWeather() {
@@ -124,18 +131,32 @@ function updateWeather() {
   // Determine which day/night cycle we're in
   weatherCycle = floor(millis() / cycleDuration);
 
-  // Weather happens every fourth cycle
-  let fourthCycle = weatherCycle % 4 === 3;
+  // Divide time into blocks of four cycles
+  let currentBlock = floor(weatherCycle / 4);
 
-  // Strong sunlight during the day
-  strongSun = fourthCycle &&
-              cycleTime >= 10 &&
-              cycleTime < 40;
+  // Generate a new random schedule every four cycles
+  if (currentBlock !== weatherBlock) {
 
-  // Rain during the night
-  raining = fourthCycle &&
-            cycleTime >= 70 &&
-            cycleTime < 100;
+    weatherBlock = currentBlock;
+
+    let blockStart = weatherBlock * 4;
+
+    // Independently choose one random sunny day
+    sunnyCycle = blockStart + floor(random(4));
+
+    // Independently choose one random rainy night
+    rainyCycle = blockStart + floor(random(4));
+  }
+
+  // Strong sunlight during the chosen day (15 seconds)
+  strongSun = weatherCycle === sunnyCycle &&
+              cycleTime >= 5 &&
+              cycleTime < 20;
+
+  // Rain during the chosen night (15 seconds)
+  raining = weatherCycle === rainyCycle &&
+            cycleTime >= 35 &&
+            cycleTime < 50;
 
   // Update raindrop positions
   if (raining) {
@@ -150,7 +171,6 @@ function updateWeather() {
     }
   }
 }
-
 
 // Draw the weather effects
 function drawWeather() {
@@ -180,19 +200,19 @@ function drawSky() {
   let lightColour = color(dayTop);
 
   // Sunrise: black gradually becomes tropical blue
-  if (cycleTime < 10) {
-    let progress = cycleTime / 10;
+  if (cycleTime < 5) {
+    let progress = cycleTime / 5;
     skyColour = lerpColor(darkColour, lightColour, progress);
   }
 
   // Daytime: consistent tropical blue
-  else if (cycleTime < 50) {
+  else if (cycleTime < 25) {
     skyColour = lightColour;
   }
 
   // Sunset: tropical blue gradually becomes black
-  else if (cycleTime < 60) {
-    let progress = (cycleTime - 50) / 10;
+  else if (cycleTime < 30) {
+    let progress = (cycleTime - 25) / 5;
     skyColour = lerpColor(lightColour, darkColour, progress);
   }
 
@@ -215,34 +235,34 @@ function drawCelestialBody() {
   let isSun = false;
 
   // Sunrise
-  if (cycleTime < 10) {
+  if (cycleTime < 5) {
     isSun = true;
     x = 180;
-    y = map(cycleTime, 0, 10, height + 40, 105);
+    y = map(cycleTime, 0, 5, height + 40, 105);
   }
 
   // Daytime
-  else if (cycleTime < 50) {
+  else if (cycleTime < 25) {
     isSun = true;
     x = 180;
     y = 105;
   }
 
   // Sunset
-  else if (cycleTime < 60) {
+  else if (cycleTime < 30) {
     isSun = true;
     x = 180;
-    y = map(cycleTime, 50, 60, 105, height + 40);
+    y = map(cycleTime, 25, 30, 105, height + 40);
   }
 
   // Moonrise
-  else if (cycleTime < 70) {
+  else if (cycleTime < 35) {
     x = 735;
-    y = map(cycleTime, 60, 70, height + 40, 105);
+    y = map(cycleTime, 30, 35, height + 40, 105);
   }
 
   // Nighttime
-  else if (cycleTime < 110) {
+  else if (cycleTime < 55) {
     x = 735;
     y = 105;
   }
@@ -250,14 +270,15 @@ function drawCelestialBody() {
   // Moonset
   else {
     x = 735;
-    y = map(cycleTime, 110, 120, 105, height + 40);
+    y = map(cycleTime, 55, 60, 105, height + 40);
   }
 
   if (isSun) {
     // Sun glow
     if (strongSun) {
-    drawSunRays(x, y);
+      drawSunRays(x, y);
     }
+
     noStroke();
     fill(255, 220, 150, 35);
     circle(x, y, 125);
@@ -275,6 +296,7 @@ function drawCelestialBody() {
     circle(x, y, 75);
   }
 }
+
 
 // Draw pulsing rays around the sun
 function drawSunRays(x, y) {
@@ -307,18 +329,18 @@ function drawStars() {
   let starAlpha;
 
   // Fade out during sunrise
-  if (cycleTime < 10) {
-    starAlpha = map(cycleTime, 0, 10, 255, 0);
+  if (cycleTime < 5) {
+    starAlpha = map(cycleTime, 0, 5, 255, 0);
   }
 
   // Invisible during daytime
-  else if (cycleTime < 50) {
+  else if (cycleTime < 25) {
     starAlpha = 0;
   }
 
   // Fade in during sunset
-  else if (cycleTime < 60) {
-    starAlpha = map(cycleTime, 50, 60, 0, 255);
+  else if (cycleTime < 30) {
+    starAlpha = map(cycleTime, 25, 30, 0, 255);
   }
 
   // Visible throughout the night
@@ -424,6 +446,7 @@ function updateGarden() {
   }
 }
 
+
 // Draw every flower
 function drawGarden() {
   for (let flower of flowers) {
@@ -514,6 +537,7 @@ function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
 
 
 // INTERACTION
+
 // Click to plant a flower
 function mousePressed() {
   if (mouseY > 300 && mouseY < height - 35) {
