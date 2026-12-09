@@ -21,12 +21,7 @@ There is no fixed objective or correct way to play. The experience is about expe
 
 ## 📸 Screenshots
 
-_Add screenshots of the project here._
-
-- **The Garden:** A view of the completed tropical landscape.
-- **Day and Night:** The garden during different times of its cycle.
-- **Weather Events:** Rain and strong sunlight in action.
-- **Flower Generation:** Different flowers created through player interaction.
+![alt text](image.png)
 
 ## 🛠️ How It Was Made
 
