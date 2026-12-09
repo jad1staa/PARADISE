@@ -485,6 +485,8 @@ function updateGarden() {
 
 // Draw every flower
 function drawGarden() {
+  flowers.sort((a, b) => a.y - b.y);
+  
   for (let flower of flowers) {
     drawFlower(
       flower.x,
