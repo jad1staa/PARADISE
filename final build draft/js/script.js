@@ -22,7 +22,8 @@
 // 3. Growth: Flowers gradually grow and develop.
 // 4. Movement: Plants gently sway.
 // 5. Environment: Different conditions, such as sunlight and rain, affect the garden.
-// 6. Reset: Let users start a new garden.
+// 6. Decay: Flowers gradually fade away over time.
+// 7. Reset: Let users start a new garden.
 
 "use strict";
 
@@ -172,6 +173,7 @@ function updateWeather() {
   }
 }
 
+
 // Draw the weather effects
 function drawWeather() {
 
@@ -277,20 +279,20 @@ function drawCelestialBody() {
     // Sun glow
     if (strongSun) {
 
-    let rayAlpha = 100;
+      let rayAlpha = 100;
 
-    // Fade in over 3 seconds
-    if (cycleTime < 8) {
-    rayAlpha = map(cycleTime, 5, 8, 0, 100);
+      // Fade in over 3 seconds
+      if (cycleTime < 8) {
+        rayAlpha = map(cycleTime, 5, 8, 0, 100);
+      }
+
+      // Fade out over 3 seconds
+      else if (cycleTime >= 17) {
+        rayAlpha = map(cycleTime, 17, 20, 100, 0);
+      }
+
+      drawSunRays(x, y, rayAlpha);
     }
-
-    // Fade out over 3 seconds
-    else if (cycleTime >= 17) {
-    rayAlpha = map(cycleTime, 17, 20, 100, 0);
-    }
-
-    drawSunRays(x, y, rayAlpha);
-  }
 
     noStroke();
     fill(255, 220, 150, 35);
@@ -434,7 +436,11 @@ function plantFlower(x, y) {
     growth: 0,
     speed: random(0.003, 0.009),
     sway: random(0.02, 0.05),
-    phase: random(TWO_PI)
+    phase: random(TWO_PI),
+
+    // Record when the flower was planted
+    plantedAt: millis(),
+    opacity: 255
   };
 
   flowers.push(flower);
@@ -451,10 +457,27 @@ function updateGarden() {
     growthMultiplier = 3;
   }
 
-  for (let flower of flowers) {
+  // Update each flower
+  for (let i = flowers.length - 1; i >= 0; i--) {
+    let flower = flowers[i];
+
+    // Flower growth
     if (flower.growth < 1) {
       flower.growth += flower.speed * growthMultiplier;
       flower.growth = min(flower.growth, 1);
+    }
+
+    // Calculate how long the flower has existed
+    let age = millis() - flower.plantedAt;
+
+    // Begin fading after 120 seconds
+    if (age >= 120000) {
+      flower.opacity = map(age, 120000, 135000, 255, 0, true);
+    }
+
+    // Remove the flower after it has completely faded
+    if (age >= 135000) {
+      flowers.splice(i, 1);
     }
   }
 }
@@ -471,15 +494,21 @@ function drawGarden() {
       flower.petals,
       flower.growth,
       flower.phase,
-      flower.sway
+      flower.sway,
+      flower.opacity
     );
   }
 }
 
 
 // Draw one individual flower
-function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
+function drawFlower(x, y, size, colour, petals, growth, phase, sway, opacity) {
   push();
+
+  // Apply fading to all flower shapes
+  drawingContext.save();
+  drawingContext.globalAlpha = opacity / 255;
+
   translate(x, y);
 
   let stemLength = size * 2.2 * growth;
@@ -544,6 +573,9 @@ function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
   // Centre
   fill("#ffe7a0");
   circle(0, 0, size * 0.25 * growth);
+
+  // Restore drawing transparency
+  drawingContext.restore();
 
   pop();
 }
