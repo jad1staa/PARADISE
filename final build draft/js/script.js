@@ -408,14 +408,21 @@ function plantFlower(x, y) {
 
 // Update every flower
 function updateGarden() {
+
+  // Weather increases flower growth speed
+  let growthMultiplier = 1;
+
+  if (strongSun || raining) {
+    growthMultiplier = 3;
+  }
+
   for (let flower of flowers) {
     if (flower.growth < 1) {
-      flower.growth += flower.speed;
+      flower.growth += flower.speed * growthMultiplier;
       flower.growth = min(flower.growth, 1);
     }
   }
 }
-
 
 // Draw every flower
 function drawGarden() {
