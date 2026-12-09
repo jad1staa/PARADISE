@@ -72,12 +72,16 @@ function setup() {
 }
 
 function draw() {
-  drawNight();
+  updateCycle();
+  drawSky();
+  drawCelestialBody();
+  drawStars();
   drawLandscape();
   updateGarden();
   drawGarden();
   drawInterface();
 }
+
 
 // Draw the night sky
 function drawNight() {
