@@ -112,10 +112,63 @@ function draw() {
 }
 
 
-// DAY AND NIGHT FUNCTIONS
+// DAY AND NIGHT & WEATHER FUNCTIONS
 // Update the day and night cycle
 function updateCycle() {
   cycleTime = millis() % cycleDuration / 1000;
+}
+
+// Update the weather throughout the cycles
+function updateWeather() {
+
+  // Determine which day/night cycle we're in
+  weatherCycle = floor(millis() / cycleDuration);
+
+  // Weather happens every fourth cycle
+  let fourthCycle = weatherCycle % 4 === 3;
+
+  // Strong sunlight during the day
+  strongSun = fourthCycle &&
+              cycleTime >= 10 &&
+              cycleTime < 40;
+
+  // Rain during the night
+  raining = fourthCycle &&
+            cycleTime >= 70 &&
+            cycleTime < 100;
+
+  // Update raindrop positions
+  if (raining) {
+    for (let drop of rainDrops) {
+      drop.y += drop.speed;
+
+      // Reset drops when they reach the bottom
+      if (drop.y > height) {
+        drop.y = random(-100, -10);
+        drop.x = random(width);
+      }
+    }
+  }
+}
+
+
+// Draw the weather effects
+function drawWeather() {
+
+  if (raining) {
+
+    stroke(160, 200, 210, 100);
+    strokeWeight(1.5);
+
+    for (let drop of rainDrops) {
+      line(
+        drop.x,
+        drop.y,
+        drop.x - 3,
+        drop.y + drop.length
+      );
+    }
+  }
 }
 
 
