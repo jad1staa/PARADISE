@@ -58,9 +58,9 @@ LOVE FOR PLANTS. LOVE IS FREE. PLANTS ARE CHEAP. GET A PLANT TODAY.
 
 ## 🔗 Project Links
 
-- **Live Project:** ([https://jad1staa.github.io/PARADISE/final-build/])
-- **Source Code:** ([https://github.com/jad1staa/PARADISE])
-- **Process Journal:** ([https://jad1staa.github.io/CART253/journal.html])
+- **Live Project:** (<https://jad1staa.github.io/PARADISE/final-build/>)
+- **Source Code:** (<https://github.com/jad1staa/PARADISE>)
+- **Process Journal:** (<https://jad1staa.github.io/CART253/journal.html>)
 
 ---
 
