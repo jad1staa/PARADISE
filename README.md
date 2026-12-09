@@ -52,7 +52,7 @@ LOVE FOR PLANTS. LOVE IS FREE. PLANTS ARE CHEAP. GET A PLANT TODAY.
 
 ## 🙌 Attributions
 
-- **p5.js** — JavaScript library used to create the interactive experience: https://p5js.org/
+- **p5.js** - JavaScript library used to create the interactive experience: https://p5js.org/
 - Project code and visual elements created for PARADISE by Jad Nami.
 
 
