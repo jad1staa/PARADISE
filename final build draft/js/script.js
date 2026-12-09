@@ -97,6 +97,7 @@ function setup() {
 // MAIN DRAW LOOP
 function draw() {
   updateCycle();
+  updateWeather();
 
   drawSky();
   drawCelestialBody();
@@ -106,6 +107,7 @@ function draw() {
   updateGarden();
   drawGarden();
 
+  drawWeather();
   drawInterface();
 }
 
