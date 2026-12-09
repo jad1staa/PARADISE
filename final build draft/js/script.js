@@ -62,7 +62,6 @@ const flowerColours = [
 
 
 // SETUP
-
 function setup() {
   createCanvas(900, 600);
   angleMode(RADIANS);
@@ -77,6 +76,16 @@ function setup() {
     });
   }
 
+  // Create raindrops
+  for (let i = 0; i < 120; i++) {
+    rainDrops.push({
+      x: random(width),
+      y: random(-height, 0),
+      length: random(8, 16),
+      speed: random(5, 9)
+    });
+  }
+
   // Add a few flowers to start the garden
   plantFlower(180, 500);
   plantFlower(330, 470);
@@ -86,7 +95,6 @@ function setup() {
 
 
 // MAIN DRAW LOOP
-
 function draw() {
   updateCycle();
 
@@ -103,7 +111,6 @@ function draw() {
 
 
 // DAY AND NIGHT FUNCTIONS
-
 // Update the day and night cycle
 function updateCycle() {
   cycleTime = millis() % cycleDuration / 1000;
@@ -417,7 +424,6 @@ function drawFlower(x, y, size, colour, petals, growth, phase, sway) {
 
 
 // INTERACTION
-
 // Click to plant a flower
 function mousePressed() {
   if (mouseY > 300 && mouseY < height - 35) {
@@ -435,7 +441,6 @@ function keyPressed() {
 
 
 // INTERFACE
-
 function drawInterface() {
   noStroke();
 
