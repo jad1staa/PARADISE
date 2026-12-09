@@ -19,7 +19,7 @@ The project explores **generative design, randomness, interaction, and the relat
 
 There is no fixed objective or correct way to play. The experience is about experimenting and creating your own version of PARADISE.
 
-## 📸 Screenshots
+## 📸 Screenshot
 
 ![alt text](image.png)
 
@@ -52,17 +52,17 @@ LOVE FOR PLANTS. LOVE IS FREE. PLANTS ARE CHEAP. GET A PLANT TODAY.
 
 ## 🙌 Attributions
 
-- **p5.js** — JavaScript library used to create the interactive experience: https://p5js.org/
+- **p5.js** - JavaScript library used to create the interactive experience: https://p5js.org/
 - Project code and visual elements created for PARADISE by Jad Nami.
 
 
 ## 🔗 Project Links
 
-- **Live Project:** (https://jad1staa.github.io/PARADISE/final-build/)
-- **Source Code:** (https://github.com/jad1staa/PARADISE)
-- **Process Journal:** [Insert process journal link]
+- **Live Project:** ([https://jad1staa.github.io/PARADISE/final-build/])
+- **Source Code:** ([https://github.com/jad1staa/PARADISE])
+- **Process Journal:** ([https://jad1staa.github.io/CART253/journal.html])
 
 ---
 
-*PARADISE — A Living Tropical Garden*  
+*PARADISE - A Living Tropical Garden*  
 Created by **Jad Nami** for CART 253.
