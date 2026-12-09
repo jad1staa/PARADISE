@@ -64,5 +64,5 @@ LOVE FOR PLANTS. LOVE IS FREE. PLANTS ARE CHEAP. GET A PLANT TODAY.
 
 ---
 
-*PARADISE — A Living Tropical Garden*  
+*PARADISE - A Living Tropical Garden*  
 Created by **Jad Nami** for CART 253.
